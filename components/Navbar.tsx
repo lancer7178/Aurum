@@ -1,47 +1,67 @@
-import Link from "next/link";
-import { Compass, TrendingUp, User } from "lucide-react";
+"use client";
 
-export default function Navbar() {
+import Link from "next/link";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { Compass, TrendingUp, Globe } from "lucide-react";
+
+interface NavbarProps {
+  dict: Record<string, string>;
+  lang: string;
+}
+
+export default function Navbar({ dict, lang }: NavbarProps) {
+  const toggleLang = lang === "ar" ? "/en" : "/ar";
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/80 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-8">
-        <Link href="/" className="flex items-center space-x-2">
-          {/* Gold glowing logo */}
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-yellow-300 via-yellow-500 to-yellow-700">
-            <div className="absolute inset-[2px] rounded-full bg-zinc-950 flex items-center justify-center">
-              <span className="bg-linear-to-br from-yellow-200 to-yellow-600 bg-clip-text text-sm font-bold text-transparent">
-                Au
-              </span>
-            </div>
-          </div>
-          <span className="hidden font-bold sm:inline-block bg-linear-to-r from-yellow-200 to-yellow-600 bg-clip-text text-transparent text-xl tracking-tight">
-            Aurum
-          </span>
+    <motion.header
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="sticky top-0 z-50 w-full border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-xl supports-backdrop-filter:bg-zinc-950/60"
+    >
+      <div className="container mx-auto flex h-20 items-center justify-between px-6 sm:px-12">
+        <Link href={`/${lang}#hero`} className="flex items-center gap-3 group scroll-smooth">
+          <motion.div
+            whileHover={{ scale: 1.05, rotate: 5 }}
+            whileTap={{ scale: 0.95 }}
+            className="relative flex items-center justify-center p-1.5"
+          >
+            <Image 
+              src="/aurum.png" 
+              alt="Aurum Logo" 
+              width={40} 
+              height={40} 
+              className="relative w-28 z-10 rounded-full object-contain"
+              priority
+            />
+          </motion.div>
         </Link>
-        <nav className="flex items-center space-x-6 text-sm font-medium text-zinc-400">
+        <nav className="flex items-center gap-6 text-sm font-semibold text-zinc-400">
           <Link
-            href="/"
-            className="flex items-center transition-colors hover:text-yellow-400"
+            href={`/${lang}#market`}
+            className="hidden md:flex items-center transition-all hover:text-yellow-400 hover:-translate-y-0.5"
           >
-            <TrendingUp className="mr-2 h-4 w-4" />
-            Market
+            <TrendingUp className="me-2 h-4 w-4" />
+            {dict.market}
           </Link>
           <Link
-            href="/"
-            className="flex items-center transition-colors hover:text-yellow-400"
+            href={`/${lang}#explore`}
+            className="hidden md:flex items-center transition-all hover:text-yellow-400 hover:-translate-y-0.5"
           >
-            <Compass className="mr-2 h-4 w-4" />
-            Explore
+            <Compass className="me-2 h-4 w-4" />
+            {dict.explore}
           </Link>
+          <div className="hidden md:block h-4 w-px bg-zinc-800" />
           <Link
-            href="/"
-            className="flex items-center transition-colors hover:text-yellow-400"
+            href={toggleLang}
+            className="flex items-center text-yellow-500 hover:text-yellow-400 transition-colors bg-yellow-500/10 px-3 py-1.5 rounded-full"
           >
-            <User className="mr-2 h-4 w-4" />
-            Account
+            <Globe className="me-2 h-4 w-4" />
+            {dict.switch_lang}
           </Link>
         </nav>
       </div>
-    </header>
+    </motion.header>
   );
 }

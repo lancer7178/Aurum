@@ -1,0 +1,34 @@
+{
+  "nav": {
+    "market": "السوق",
+    "explore": "الأسعار",
+    "switch_lang": "English"
+  },
+  "footer": {
+    "description": "المنصة الأولى لمتابعة أسعار الذهب لحظة بلحظة بدقة متناهية.",
+    "all_rights": "جميع الحقوق محفوظة."
+  },
+  "home": {
+    "live_market_data": "بيانات السوق المباشرة",
+    "track_value": "تابع أسعار",
+    "gold": "الذهب",
+    "in_real_time": "لحظة بلحظة",
+    "monitor_latest": "راقب أحدث اتجاهات السوق، والأسعار المباشرة، والبيانات التاريخية بدقة متناهية.",
+    "live_spot_price": "السعر العالمي (للأونصة)",
+    "previous_close": "الإغلاق السابق",
+    "today_change": "مقدار التغير",
+    "last_updated": "آخر تحديث",
+    "days_range": "مدى اليوم",
+    "bid_ask": "شراء / بيع",
+    "base_currency": "عملة التقييم",
+    "price_by_karat": "أسعار الذهب محلياً",
+    "24_karat": "عيار 24",
+    "pure_gold": "ذهب بندقي خالص",
+    "21_karat": "عيار 21",
+    "most_popular": "الأكثر مبيعاً",
+    "18_karat": "عيار 18",
+    "jewelry_grade": "المجوهرات والزينة",
+    "price_per_1g": "سعر الجرام",
+    "price_per_10g": "سعر 10 جرام"
+  }
+}

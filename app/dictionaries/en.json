@@ -1,0 +1,34 @@
+{
+  "nav": {
+    "market": "Market",
+    "explore": "Explore",
+    "switch_lang": "عربي"
+  },
+  "footer": {
+    "description": "Real-time gold market analytics and insights. Stay ahead of the curve with precision data.",
+    "all_rights": "All rights reserved."
+  },
+  "home": {
+    "live_market_data": "Live Market Data",
+    "track_value": "Track the value of",
+    "gold": "Gold",
+    "in_real_time": "in real-time",
+    "monitor_latest": "Monitor the latest market trends, live physical prices, and historical data for XAU/EGP with beautiful precision.",
+    "live_spot_price": "Live Spot Price (EGP/oz)",
+    "previous_close": "Previous Close",
+    "today_change": "Today's Change",
+    "last_updated": "Last Updated",
+    "days_range": "Day's Range",
+    "bid_ask": "Bid / Ask",
+    "base_currency": "Base Currency",
+    "price_by_karat": "Price by Karat",
+    "24_karat": "24 Karat",
+    "pure_gold": "Pure Gold",
+    "21_karat": "21 Karat",
+    "most_popular": "Most Popular",
+    "18_karat": "18 Karat",
+    "jewelry_grade": "Jewelry Grade",
+    "price_per_1g": "Price per 1 Gram",
+    "price_per_10g": "Price per 10 Grams"
+  }
+}
