@@ -34,9 +34,9 @@ export default function Navbar({ dict, lang }: NavbarProps) {
             <Image
               src="/aurum.png"
               alt="Aurum Logo"
-              width={56}
-              height={56}
-              className="w-22 h-22 sm:w-32 sm:h-32 object-contain"
+              width={48}
+              height={48}
+              className="w-10 h-10 sm:w-12 sm:h-12 object-contain"
               priority
             />
           </motion.div>

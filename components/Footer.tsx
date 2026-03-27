@@ -44,7 +44,7 @@ export default function Footer({
                 alt="Aurum Tracker Logo"
                 width={56}
                 height={56}
-                className="w-32 object-contain transition-transform duration-300 hover:scale-110 drop-shadow-[0_0_15px_rgba(234,179,8,0.2)]"
+                className="w-12 sm:w-16 h-12 sm:h-16 object-contain transition-transform duration-300 hover:scale-110 drop-shadow-[0_0_15px_rgba(234,179,8,0.2)]"
               />
             </div>
             <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
