@@ -29,6 +29,11 @@
     "18_karat": "عيار 18",
     "jewelry_grade": "المجوهرات والزينة",
     "price_per_1g": "سعر الجرام",
-    "price_per_10g": "سعر 10 جرام"
+    "price_per_10g": "سعر 10 جرام",
+    "calculator": "حاسبة الأسعار",
+    "enter_grams": "أدخل الكمية (جرام)",
+    "select_karat": "اختر العيار",
+    "total_price": "السعر الإجمالي",
+    "price_per_gram_calc": "سعر الجرام"
   }
 }

@@ -29,6 +29,11 @@
     "18_karat": "18 Karat",
     "jewelry_grade": "Jewelry Grade",
     "price_per_1g": "Price per 1 Gram",
-    "price_per_10g": "Price per 10 Grams"
+    "price_per_10g": "Price per 10 Grams",
+    "calculator": "Price Calculator",
+    "enter_grams": "Enter Amount (Grams)",
+    "select_karat": "Select Karat",
+    "total_price": "Total Price",
+    "price_per_gram_calc": "Price per Gram"
   }
 }
