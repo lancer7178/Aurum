@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { Geist, Noto_Sans_Arabic } from "next/font/google";
+import Navigation from "@/components/workspace/Navigation";
 import "@/app/globals.css";
-import { getDictionary } from "@/app/dictionaries/getDictionary";
+import "@/app/workspace.css";
+import { getCopy, isLocale } from "@/lib/workspace";
+import { notFound } from "next/navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
 });
 
 export const metadata: Metadata = {
-  title: "Aurum | Live Gold Tracker",
-  description: "Real-time market analytics for Gold (XAU).",
+  title: { default: "Aurum Tracker", template: "%s · Aurum Tracker" },
+  description: "Egyptian gold market prices, analytics, and calculators.",
 };
 
 export default async function RootLayout({
@@ -29,24 +30,20 @@ export default async function RootLayout({
 }) {
   const { lang } = await params;
 
-  // Type guard for supported languages
-  const supportedLang = (lang: string): lang is "en" | "ar" => {
-    return ["en", "ar"].includes(lang);
-  };
-
-  const finalLang = supportedLang(lang) ? lang : "en";
-  const dict = await getDictionary(finalLang);
+  if (!isLocale(lang)) notFound();
+  const copy = await getCopy(lang);
 
   return (
     <html
-      lang={finalLang}
-      dir={finalLang === "ar" ? "rtl" : "ltr"}
-      className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className={`${geistSans.variable} ${arabic.variable} antialiased dark`}
     >
-      <body className="min-h-screen flex flex-col bg-zinc-950 text-zinc-50 selection:bg-yellow-500/30 selection:text-yellow-200">
-        <Navbar dict={dict.nav} lang={finalLang} />
-        <main className="flex-1">{children}</main>
-        <Footer dict={dict.footer} />
+      <body className="aurum-body">
+        <a className="aurum-skip" href="#main-content">{copy.skip}</a>
+        <Navigation lang={lang} copy={copy} />
+        <main id="main-content" className="flex-1">{children}</main>
+        <footer className="aurum-footer"><span>AURUM TRACKER</span><p>{copy.tagline}</p></footer>
       </body>
     </html>
   );

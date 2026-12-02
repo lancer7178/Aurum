@@ -1,36 +1,26 @@
-import AnimatedHome from "@/components/AnimatedHome";
-import { getDictionary } from "@/app/dictionaries/getDictionary";
+import { notFound } from "next/navigation";
+import MarketView from "@/components/workspace/MarketView";
+import { readMarket } from "@/lib/market-server";
+import { readPreferences } from "@/lib/preferences";
+import { getCopy, isLocale } from "@/lib/workspace";
+import { pageMetadata, siteOrigin } from "@/lib/seo";
 
-async function getGoldData() {
-  const apiUrl = process.env.GOLD_API_URL || "https://www.goldapi.io/api/XAU/EGP";
-  const apiKey = process.env.GOLD_API_KEY || "";
-
-  const res = await fetch(apiUrl, {
-    headers: {
-      "x-access-token": apiKey,
-    },
-    next: { revalidate: 60 } // Revalidate every 60 seconds
-  });
-  
-  if (!res.ok) {
-    throw new Error("Failed to fetch gold data");
-  }
-
-  return res.json();
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  return isLocale(lang) ? pageMetadata(lang, "overview") : {};
 }
 
-export default async function Home({ params }: { params: Promise<{ lang: "en" | "ar" }> }) {
+export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  const dict = await getDictionary(lang);
-  let goldData = null;
-  let error = null;
-
-  try {
-    goldData = await getGoldData();
-  } catch (err) {
-    error = "Failed to load live data. Please try again later.";
-    console.error(err);
-  }
-
-  return <AnimatedHome goldData={goldData} error={error} dict={dict.home} lang={lang} />;
+  if (!isLocale(lang)) notFound();
+  const [copy, initial, format] = await Promise.all([getCopy(lang), readMarket(), readPreferences(lang)]);
+  const structuredData = {
+    "@context": "https://schema.org", "@type": "WebApplication", name: "Aurum Tracker",
+    url: `${siteOrigin()}/${lang}`, applicationCategory: "FinanceApplication",
+    description: copy.intro, inLanguage: lang === "ar" ? "ar-EG" : "en-EG", operatingSystem: "Web",
+  };
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <MarketView initial={initial} copy={copy} lang={lang} format={format} section="overview" />
+  </>;
 }

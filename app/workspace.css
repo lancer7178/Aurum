@@ -1,0 +1,139 @@
+:root {
+  --aurum-bg: #090a0c;
+  --aurum-surface: #121418;
+  --aurum-elevated: #191c21;
+  --aurum-gold: #d4af62;
+  --aurum-gold-light: #f0d99b;
+  --aurum-text: #f5f2ea;
+  --aurum-muted: #a5a7ad;
+  --aurum-border: #27282d;
+  --aurum-danger: #f3a4a4;
+  --aurum-positive: #8ad2b5;
+  --aurum-radius: 1.25rem;
+}
+
+.aurum-body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--aurum-bg);
+  color: var(--aurum-text);
+  font-family: var(--font-geist-sans), var(--font-arabic), system-ui, sans-serif;
+}
+[lang="ar"] .aurum-body { font-family: var(--font-arabic), var(--font-geist-sans), system-ui, sans-serif; }
+.aurum-body :focus-visible { outline: 2px solid var(--aurum-gold); outline-offset: 3px; }
+.aurum-skip { position: fixed; inset-block-start: .5rem; inset-inline-start: 1rem; z-index: 100; padding: .7rem; background: var(--aurum-gold); color: var(--aurum-bg); }
+.aurum-skip:not(:focus-visible) { clip-path: inset(50%); }
+.aurum-header { position: sticky; inset-block-start: 0; z-index: 30; border-bottom: 1px solid var(--aurum-border); background: rgb(9 10 12 / .95); backdrop-filter: blur(12px); }
+.aurum-nav-frame { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; max-width: 92rem; margin-inline: auto; padding-inline: clamp(.85rem, 2.5vw, 2rem); }
+.aurum-wordmark { display: inline-flex; align-items: center; gap: .6rem; flex: none; font: 700 .78rem/1.3 var(--font-geist-sans), system-ui; letter-spacing: .14em; direction: ltr; }
+.aurum-wordmark strong, .aurum-footer > span { color: var(--aurum-gold); }
+.aurum-nav-actions, .aurum-desktop-nav { display: flex; align-items: center; gap: .3rem; }
+.aurum-desktop-nav a, .aurum-mobile-menu nav a { border-radius: .625rem; padding: .7rem .55rem; font-size: .86rem; font-weight: 550; color: var(--aurum-muted); }
+.aurum-desktop-nav a:hover, .aurum-mobile-menu nav a:hover, .aurum-header a[aria-current="page"] { color: var(--aurum-gold-light); background: var(--aurum-elevated); }
+.aurum-language, .aurum-mobile-menu summary { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; gap: .45rem; border: 1px solid var(--aurum-border); border-radius: .65rem; padding: .45rem .65rem; color: var(--aurum-gold-light); white-space: nowrap; font-size: .86rem; cursor: pointer; }
+.aurum-language:hover, .aurum-mobile-menu summary:hover { background: var(--aurum-elevated); }
+.aurum-mobile-menu { position: relative; display: none; }
+.aurum-mobile-menu summary::-webkit-details-marker { display: none; }
+.aurum-mobile-menu nav { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + .6rem); display: grid; width: min(16rem, 87vw); padding: .45rem; border: 1px solid var(--aurum-border); border-radius: .8rem; background: var(--aurum-surface); box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+.aurum-mobile-menu nav a { padding-inline: .8rem; }
+.aurum-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--aurum-border); padding: 1.5rem max(1rem, calc((100vw - 79rem) / 2)); color: var(--aurum-muted); font-size: .875rem; }
+.aurum-footer > span { font-weight: 700; letter-spacing: .1em; }
+.aurum-frame { max-width: 82rem; margin-inline: auto; padding: clamp(1.15rem, 4vw, 3.25rem) clamp(1rem, 3vw, 2rem) 4rem; display: grid; gap: 1.15rem; }
+.aurum-page-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; padding: .45rem 0 .65rem; }
+.aurum-page-heading h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 690; letter-spacing: -.045em; line-height: 1.18; text-wrap: balance; }
+[dir="rtl"] .aurum-page-heading h1, [dir="rtl"] .aurum-hero h1 { letter-spacing: normal; line-height: 1.4; }
+.aurum-page-heading p, .aurum-hero p { color: var(--aurum-muted); max-width: 43rem; margin-top: .65rem; line-height: 1.75; }
+.aurum-hero { padding: clamp(1.1rem, 4vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; background: radial-gradient(ellipse at top right, #262013 0, transparent 65%), var(--aurum-surface); border: 1px solid var(--aurum-border); border-radius: var(--aurum-radius); }
+.aurum-hero h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 680; line-height: 1.08; letter-spacing: -.058em; max-width: 13ch; text-wrap: balance; }
+.aurum-hero h1 span { color: var(--aurum-gold-light); }
+.aurum-hero .aurum-eyebrow { margin: 0 0 .9rem; }
+.aurum-eyebrow { color: var(--aurum-gold); font-size: .82rem; font-weight: 650; letter-spacing: .1em; }
+[dir="rtl"] .aurum-eyebrow { letter-spacing: normal; }
+.aurum-panel { background: var(--aurum-surface); border: 1px solid var(--aurum-border); border-radius: var(--aurum-radius); min-width: 0; padding: clamp(1rem, 3vw, 1.6rem); scroll-margin-block-start: 6rem; }
+.aurum-panel-title { font-size: clamp(1.12rem, 2vw, 1.45rem); font-weight: 650; margin-block-end: 1rem; }
+.aurum-muted, .aurum-disclaimer { color: var(--aurum-muted); }
+.aurum-disclaimer { font-size: .875rem; line-height: 1.65; }
+.aurum-empty { display: grid; place-items: center; min-height: 9rem; border: 1px dashed var(--aurum-border); border-radius: .875rem; padding: 1rem; color: var(--aurum-muted); text-align: center; }
+.aurum-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.aurum-button { display: inline-flex; min-height: 2.75rem; max-width: 100%; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .9rem; border: 1px solid var(--aurum-border); border-radius: .65rem; color: var(--aurum-text); font-weight: 580; font-size: .9rem; background: var(--aurum-elevated); cursor: pointer; transition: background .18s, border-color .18s; }
+.aurum-button:hover, .aurum-button[aria-pressed="true"] { border-color: var(--aurum-gold); }
+.aurum-button[data-primary="true"] { background: var(--aurum-gold); border-color: var(--aurum-gold); color: var(--aurum-bg); }
+.aurum-button[data-primary="true"]:hover { background: var(--aurum-gold-light); }
+.aurum-button:disabled { opacity: .55; cursor: not-allowed; }
+.aurum-pills { display: flex; flex-wrap: wrap; gap: .45rem; }
+.aurum-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.15rem; align-items: start; }
+.aurum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .8rem; }
+.aurum-stat { min-width: 0; padding: .9rem; border: 1px solid var(--aurum-border); border-radius: .8rem; background: var(--aurum-elevated); overflow-wrap: anywhere; }
+.aurum-stat dt { color: var(--aurum-muted); font-size: .875rem; }
+.aurum-stat dd { font-size: clamp(.98rem, 2vw, 1.35rem); font-weight: 620; margin-top: .32rem; font-variant-numeric: tabular-nums; }
+.aurum-price { color: var(--aurum-gold-light); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 680; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.aurum-field { display: grid; gap: .4rem; align-content: start; min-width: 0; color: var(--aurum-muted); font-size: .875rem; }
+.aurum-field-label { display: flex; flex-wrap: wrap; column-gap: .35rem; }
+.aurum-field :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 2.75rem; border: 1px solid var(--aurum-border); padding: .5rem .7rem; border-radius: .65rem; background: var(--aurum-bg); color: var(--aurum-text); font-size: 1rem; }
+.aurum-field [aria-invalid="true"] { border-color: var(--aurum-danger); }
+.aurum-select { display: block; position: relative; }
+.aurum-select select { appearance: none; padding-inline-end: 2rem; color-scheme: dark; }
+.aurum-select svg { position: absolute; inset-inline-end: .65rem; inset-block-start: .9rem; pointer-events: none; }
+.aurum-field-error { color: var(--aurum-danger); font-size: .82rem; }
+.aurum-form { display: grid; gap: .85rem; }
+.aurum-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.aurum-lines { display: grid; gap: .55rem; }
+.aurum-lines > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem .7rem; padding-block-end: .5rem; border-bottom: 1px solid var(--aurum-border); }
+.aurum-lines dt { color: var(--aurum-muted); }
+.aurum-lines dd { font-weight: 620; overflow-wrap: anywhere; }
+.aurum-skeleton { min-height: 7rem; border-radius: var(--aurum-radius); background: var(--aurum-surface); animation: aurum-pulse 1.4s ease-in-out infinite alternate; }
+.aurum-spotlight { min-width: 0; padding: clamp(1rem, 3vw, 1.55rem); display: grid; gap: 1.2rem; border: 1px solid #4d4025; background: var(--aurum-bg); border-radius: var(--aurum-radius); }
+.aurum-spotlight h2 { color: var(--aurum-muted); margin-block: .4rem; font-size: .92rem; }
+.aurum-market-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; font-size: .82rem; color: var(--aurum-muted); }
+.aurum-status { border: 1px solid var(--aurum-border); border-radius: 10rem; font-weight: 650; padding: .22rem .55rem; }
+.aurum-status[data-status="current"] { color: var(--aurum-positive); }
+.aurum-status[data-status="stale"] { color: var(--aurum-gold-light); }
+.aurum-status[data-status="unavailable"] { color: var(--aurum-danger); }
+.aurum-warning { border-inline-start: 3px solid var(--aurum-gold); color: var(--aurum-gold-light); padding-inline-start: .7rem; font-size: .875rem; }
+.aurum-chart-toolbar, .aurum-chart-meta { display: flex; align-items: end; justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
+.aurum-chart-meta { align-items: center; justify-content: start; color: var(--aurum-muted); font-size: .875rem; }
+.aurum-chart-meta strong { color: var(--aurum-text); }
+.aurum-chart { touch-action: pan-y; }
+.aurum-chart svg { display: block; width: 100%; min-height: 9rem; }
+.aurum-market-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+@media (max-width: 32rem) { .aurum-chart text { font-size: 23px; } }
+.aurum-tool-card { display: grid; gap: .55rem; padding: 1rem; border: 1px solid var(--aurum-border); border-radius: .8rem; }
+.aurum-tool-card:hover { border-color: var(--aurum-gold); }
+.aurum-tool-card svg { color: var(--aurum-gold); }
+.aurum-tool-card small { font-size: .875rem; color: var(--aurum-muted); }
+.aurum-jewelry-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.aurum-piece { min-inline-size: 0; }
+.aurum-piece-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; align-items: start; }
+.aurum-piece-heading h2 { font-weight: 650; overflow-wrap: anywhere; }
+.aurum-piece-subtotals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+.aurum-piece-subtotals dd, .aurum-karat-weights dd { font-size: .9rem; }
+.aurum-karat-weights { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); }
+.aurum-karat-weights .aurum-stat { padding: .55rem; }
+.aurum-data-cards { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
+.aurum-data-cards h3 { font-size: 1.25rem; font-weight: 700; color: var(--aurum-gold-light); margin-bottom: .55rem; }
+.aurum-data-cards dd { font-size: .92rem; }
+@media (min-width: 52rem) { .aurum-jewelry-summary { position: sticky; inset-block-start: 5.5rem; } }
+@media (max-width: 52rem) { .aurum-jewelry-layout { grid-template-columns: minmax(0, 1fr); } }
+@keyframes aurum-pulse { to { opacity: .5; } }
+@media (max-width: 70rem) { .aurum-desktop-nav { display: none; } .aurum-mobile-menu { display: block; } }
+@media (max-width: 48rem) { .aurum-split, .aurum-hero { grid-template-columns: minmax(0, 1fr); } .aurum-hero h1 { max-width: 16ch; } }
+@media (max-width: 25rem) { .aurum-wordmark img { width: 1.8rem; } .aurum-wordmark { gap: .3rem; font-size: .66rem; } .aurum-language { padding-inline: .42rem; } }
+@media (prefers-reduced-motion: reduce) { .aurum-skeleton { animation: none; } .aurum-button { transition: none; } }
+.aurum-report { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm 15mm; }
+  html, body { background: #fff !important; color: #171717 !important; }
+  .aurum-body:has(> .aurum-report) > :not(.aurum-report) { display: none !important; }
+  .aurum-report { display: block; font-size: 9.5pt; line-height: 1.45; }
+  .aurum-report header { border-bottom: 2px solid #8a6828; padding-block-end: 3mm; margin-block-end: 5mm; }
+  .aurum-report-brand { color: #75551b; font-weight: 700; letter-spacing: .12em; direction: ltr; text-align: start; }
+  [dir="rtl"] .aurum-report-brand { text-align: right; }
+  .aurum-report h1 { font-size: 24pt; font-weight: 710; }
+  .aurum-report h2 { font-size: 13pt; font-weight: 660; margin-block-end: 2mm; overflow-wrap: anywhere; }
+  .aurum-report section { margin-block-end: 4mm; break-inside: avoid; }
+  .aurum-report section:last-of-type { break-after: avoid; }
+  .aurum-report dl > div { display: flex; gap: 3mm; justify-content: space-between; border-bottom: 1px solid #dedbd4; padding-block: .55mm; }
+  .aurum-report dd { max-width: 60%; overflow-wrap: anywhere; font-weight: 600; text-align: end; }
+  .aurum-report footer { margin-block-start: 3mm; color: #454545; font-size: 9pt; break-inside: avoid; }
+}
