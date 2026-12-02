@@ -1,9 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DAY, marketState, mergeObservations, normalizeHistory, normalizeQuote, seriesFor, summarize } from "../lib/market.ts";
+import { DAY, coveredPeriodChange, marketState, mergeObservations, normalizeHistory, normalizeQuote, seriesFor, summarize } from "../lib/market.ts";
 
 const now = Date.parse("2026-12-02T12:00:00Z");
 const base = { timestamp: now / 1000, currency: "EGP", metal: "XAU", price: 155517.384, price_gram_21k: 4375 };
+
+test("uses the previous close for change and handles the legacy percentage", () => {
+  const quote = normalizeQuote({ ...base, price: 990, prev_close_price: 1000, high_price: 1100, low_price: 950, chp: 98 }, "GoldAPI.io", now);
+  assert.equal(quote?.change, -1);
+  assert.equal(quote?.close, 1000);
+  assert.equal(quote?.high, 1100);
+  assert.equal(quote?.low, 950);
+  assert.equal(normalizeQuote({ ...base, chp: -0.25 }, "GoldAPI.io", now)?.change, -0.25);
+  assert.equal(normalizeQuote({ ...base, price: 1000, prev_close_price: 1000 }, "GoldAPI.io", now)?.change, 0);
+});
+
+test("does not publish the real provider's missing-session zero sentinels", () => {
+  const quote = normalizeQuote({ ...base, prev_close_price: 0, low_price: 0, high_price: 0, change_percent: 0 }, "GoldAPI.io", now);
+  assert.deepEqual([quote?.close, quote?.low, quote?.high, quote?.change], [null, null, null, null]);
+  const inverted = normalizeQuote({ ...base, high_price: 100, low_price: 200 }, "GoldAPI.io", now);
+  assert.deepEqual([inverted?.low, inverted?.high], [null, null]);
+});
+
+test("uses the provider observation rather than the session open or clock of the viewer", () => {
+  const old = now - 60_000;
+  const offset = "2026-12-02T13:59:00+02:00";
+  assert.equal(normalizeQuote({ ...base, timestamp: undefined, datetime: offset }, "GoldAPI.io", now)?.at, old);
+  assert.equal(normalizeQuote({ ...base, datetime: offset, open_time: 100 }, "GoldAPI.io", now)?.at, now);
+  assert.equal(normalizeQuote({ ...base, timestamp: 0, datetime: "2026-12-02T12:00:00" }, "GoldAPI.io", now), null);
+});
+
+test("includes the boundary calendar date without using daily prices as intraday observations", () => {
+  const points = normalizeHistory({ metal: "XAU", currency: "EGP", prices: [
+    { date: "2026-11-25", price: 150000 },
+    { date: "2026-12-02", price: 155000 },
+  ] }) ?? [];
+  assert.equal(seriesFor(points, 14, "7D", now).length, 2);
+  assert.equal(seriesFor(points, 22, "24H", now).length, 0);
+  const week = seriesFor(points, 24, "7D", now);
+  assert.notEqual(coveredPeriodChange(week, "7D", now), null);
+  assert.equal(coveredPeriodChange(week, "1Y", now), null);
+});
 
 test("normalizes both GoldAPI contracts and preserves unavailable metrics", () => {
   const quote = normalizeQuote({ ...base, melt_price_per_gram: { "22k": 4583.33, "24k": 5000 }, bid: 155517.384 }, "GoldAPI.io", now);

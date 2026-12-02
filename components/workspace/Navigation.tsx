@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, Menu } from "lucide-react";
 import { useRef } from "react";
-import { LOCALE_COOKIE, ROUTES, sectionPath, type Copy, type Locale } from "@/lib/workspace";
+import { LOCALE_COOKIE, NAV_ROUTES, sectionPath, type Copy, type Locale } from "@/lib/workspace";
 
 export default function Navigation({ lang, copy }: {lang: Locale; copy: Copy}) {
   const pathname = usePathname();
@@ -14,9 +14,10 @@ export default function Navigation({ lang, copy }: {lang: Locale; copy: Copy}) {
   const alternate = `/${other}${pathname.slice(3)}`;
 
   function links() {
-    return ROUTES.map((section) => {
+    return NAV_ROUTES.map((section) => {
       const href = sectionPath(lang, section);
-      return <Link href={href} key={section} aria-current={href === pathname ? "page" : undefined}
+      const current = href === pathname ? "page" : section === "market" && pathname === sectionPath(lang, "compare") ? "location" : undefined;
+      return <Link href={href} key={section} aria-current={current}
         onClick={() => { if (menu.current) menu.current.open = false; }}>
         {copy[section]}
       </Link>;
@@ -37,7 +38,12 @@ export default function Navigation({ lang, copy }: {lang: Locale; copy: Copy}) {
           }}>
             <Globe size={16} aria-hidden="true" /> {copy.switchLanguage}
           </Link>
-          <details className="aurum-mobile-menu" ref={menu}>
+          <details className="aurum-mobile-menu" ref={menu} onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return;
+            event.preventDefault();
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}>
             <summary aria-label={copy.menu}><Menu size={20} aria-hidden="true" /></summary>
             <nav aria-label={copy.navigation}>{links()}</nav>
           </details>

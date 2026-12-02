@@ -11,7 +11,7 @@ Price-per-gram spot values use the provider’s karat fields from either the ori
 
 ## Historical observations
 
-History uses actual normalized quotes keyed by observation timestamp. Open pages record quotes from the provider in the current browser. The application also keeps a bounded in-process collection of recent observations. Deployment restarts can clear that in-process history. With `GOLD_API_HISTORY=true`, the app queries GoldAPI’s daily XAU/EGP endpoint in bounded 90-day windows and derives per-gram estimates from purity. The ALL range reads up to two years of provider history. Period summaries compare the first and last recorded points with gaps kept visible. The free provider plan has a request quota. Enable optional feeds based on usage and provider entitlement.
+History uses actual normalized quotes keyed by observation timestamp. Open pages record quotes from the provider in the current browser. The application also keeps a bounded in-process collection of recent observations. Deployment restarts can clear that in-process history. By default the app queries GoldAPI’s daily XAU/EGP endpoint in shared, cached 90-day windows and derives per-gram estimates from purity. Set `GOLD_API_HISTORY=false` to opt out. ALL reads up to two years of provider history. Intraday views accept only timestamped observations. Daily observations display the provider calendar date without implying an observation time. Summary cards require enough data near both ends of the requested period. The free provider plan has a request quota.
 
 ## Calculations and reports
 

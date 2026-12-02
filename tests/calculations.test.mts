@@ -27,6 +27,22 @@ test("converts nominal karat fractions without double rounding", () => {
   assert.equal(conversion(d("1"), 22, 21).equivalent, d("1.047619"));
 });
 
+test("values 22K and 14K pieces using actual rates and applies each making method independently", () => {
+  assert.equal(conversion(d("12"), 22, 14).pure, d("11"));
+  assert.equal(conversion(d("12"), 14, 22).pure, d("7"));
+  const pieces = [
+    { ...emptyPiece("a"), karat: 22 as const, weight: "2", making: "100", fees: "25" },
+    { ...emptyPiece("b"), karat: 14 as const, weight: "3", method: "fixed" as const, making: "150", fees: "10" },
+  ];
+  const estimate = calculateCollection(pieces, (karat) => karat === 22 ? d("4600") : d("3000"));
+  assert.equal(estimate.weight, d("5"));
+  assert.equal(estimate.raw, 1820000n);
+  assert.equal(estimate.making, 35000n);
+  assert.equal(estimate.fees, 3500n);
+  assert.equal(estimate.total, 1858500n);
+  assert.equal(calculateCollection(pieces, (karat) => karat === 22 ? d("4600") : null).total, null);
+});
+
 test("supports all manufacturing charge methods", () => {
   assert.equal(makingCost("perGram", d("100"), d("2"), 800000n), 20000n);
   assert.equal(makingCost("fixed", d("130.25"), d("2"), 800000n), 13025n);

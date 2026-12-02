@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { KARATS, marketState, mergeObservations, observationOf, type MarketQuote, type MarketState, type Observation } from "@/lib/market";
 
 const QUOTE_KEY = "aurum:market-quote:v1";
@@ -41,27 +41,30 @@ function observations(raw: string | null) {
 }
 
 export function useObservations() {
-  return observations(useSyncExternalStore(subscribe, readHistory, serverSnapshot));
+  const raw = useSyncExternalStore(subscribe, readHistory, serverSnapshot);
+  return useMemo(() => observations(raw), [raw]);
 }
 
 export function useMarket(initial: MarketState) {
   const [state, setState] = useState(initial);
   const stored = useSyncExternalStore(subscribe, readQuote, serverSnapshot);
-  const fallback = priorQuote(stored);
+  const fallback = useMemo(() => priorQuote(stored), [stored]);
 
   useEffect(() => {
     const abort = new AbortController();
+    let pending = false;
     async function refresh() {
-      if (document.visibilityState === "hidden") return;
+      if (pending || document.visibilityState === "hidden") return;
+      pending = true;
       try {
         const result = await fetch("/api/market", { signal: abort.signal });
         if (!result.ok) throw new Error("Market unavailable");
         const next = await result.json() as MarketState;
         setState((previous) => marketState(next.quote && (!previous.quote || next.quote.at >= previous.quote.at)
-          ? next.quote : previous.quote, next.connection));
+          ? next.quote : previous.quote, next.connection, Math.max(previous.checkedAt, next.checkedAt)));
       } catch {
         if (!abort.signal.aborted) setState((previous) => marketState(previous.quote, navigator.onLine ? "unavailable" : "offline"));
-      }
+      } finally { pending = false; }
     }
     const offline = () => setState((previous) => marketState(previous.quote, "offline"));
     const timer = window.setInterval(refresh, 60_000);
@@ -92,5 +95,6 @@ export function useMarket(initial: MarketState) {
     }
   }, [state]);
 
-  return state.quote || !fallback ? state : marketState(fallback, state.connection);
+  return !fallback || (state.quote && state.quote.at >= fallback.at)
+    ? state : marketState(fallback, state.connection, state.checkedAt);
 }

@@ -1,4 +1,7 @@
-export const ROUTES = ["overview", "market", "calculator", "jewelry", "engagement", "analytics", "settings"] as const;
+import { MARKET_TIME_ZONE } from "./market";
+
+export const NAV_ROUTES = ["overview", "market", "calculator", "jewelry", "engagement", "analytics", "settings"] as const;
+export const ROUTES = [...NAV_ROUTES, "compare"] as const;
 export type Section = (typeof ROUTES)[number];
 export type Locale = "ar" | "en";
 export const LOCALE_COOKIE = "aurum-language";
@@ -62,5 +65,14 @@ export function gramsText(weight: bigint | null, format: Format) {
 }
 
 export function cairoTime(epoch: number, format: Format, dateStyle: "medium" | "short" = "medium") {
-  return new Intl.DateTimeFormat(format.locale, { dateStyle, timeStyle: "short", timeZone: "Africa/Cairo" }).format(epoch);
+  return new Intl.DateTimeFormat(format.locale, { dateStyle, timeStyle: "short", timeZone: MARKET_TIME_ZONE }).format(epoch);
+}
+export function percentText(value: number | null, format: Format) {
+  return value === null ? "—" : new Intl.NumberFormat(format.locale, {
+    style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero",
+  }).format(value / 100);
+}
+
+export function karatText(karat: number, copy: Copy, format: Format) {
+  return format.locale.startsWith("ar") ? `${copy.karat} ${numberText(karat, format)}` : `${karat}K`;
 }

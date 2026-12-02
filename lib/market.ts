@@ -4,6 +4,8 @@ export type GramPrices = Record<Karat, number | null>;
 export const RANGES = ["1H", "24H", "7D", "1M", "3M", "6M", "1Y", "ALL"] as const;
 export type Range = (typeof RANGES)[number];
 export const DAY = 86_400_000;
+export const MARKET_TIME_ZONE = "Africa/Cairo";
+export const MARKET_SOURCE = "GoldAPI.io";
 const TROY_GRAMS = 31.1034768;
 const RANGE_DAYS: Record<Range, number> = {
   "1H": 1 / 24, "24H": 1, "7D": 7, "1M": 30, "3M": 90, "6M": 182, "1Y": 365, ALL: Infinity,
@@ -55,13 +57,37 @@ function ounceToGram(ounce: number | null, karat: Karat) {
   return ounce === null ? null : Number((ounce * karat / (24 * TROY_GRAMS)).toFixed(6));
 }
 
+function quoteTime(row: Record<string, unknown>, now: number) {
+  const seconds = positive(row.timestamp);
+  if (seconds !== null && Number.isInteger(seconds) && seconds * 1000 <= now + 60_000) {
+    return seconds * 1000;
+  }
+  const iso = row.datetime;
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(iso)) return null;
+  const at = Date.parse(iso);
+  return Number.isFinite(at) && at > 0 && at <= now + 60_000 ? at : null;
+}
+
+export function changePercent(from: number, to: number) {
+  const percent = (to - from) / from * 100;
+  return Number.isFinite(percent) ? percent : null;
+}
+
 export function normalizeQuote(input: unknown, source: string, now = Date.now()): MarketQuote | null {
   const row = object(input);
   if (row.error || (row.currency && row.currency !== "EGP") || (row.metal && row.metal !== "XAU")) return null;
-  const seconds = positive(row.timestamp);
-  const at = seconds === null ? 0 : seconds * 1000;
-  if (!at || at > now + 60_000) return null;
-  const ounce = positive(row.price);
+  const at = quoteTime(row, now);
+  if (at === null) return null;
+  const ounce = positive(row.price) ?? positive(object(row.price_per_unit).troy_ounce);
+  const close = positive(row.prev_close_price);
+  const high = positive(row.high_price);
+  const low = positive(row.low_price);
+  const invertedRange = high !== null && low !== null && high < low;
+  // The normalized GoldAPI contract can emit zero for a missing session change.
+  const legacyChange = signed(row.chp);
+  const normalizedChange = signed(row.change_percent);
+  const change = ounce !== null && close !== null ? changePercent(close, ounce)
+    : legacyChange ?? (normalizedChange === 0 ? null : normalizedChange);
   const melt = object(row.melt_price_per_gram);
   const spot = byKarat((karat) => positive(melt[`${karat}k`]) ?? positive(row[`price_gram_${karat}k`]));
   if (!KARATS.some((karat) => spot[karat] !== null)) return null;
@@ -69,8 +95,8 @@ export function normalizeQuote(input: unknown, source: string, now = Date.now())
     source, at, spot,
     bid: byKarat((karat) => ounceToGram(positive(row.bid), karat)),
     ask: byKarat((karat) => ounceToGram(positive(row.ask), karat)),
-    ounce, usdOunce: null, usdEgp: null, high: positive(row.high_price),
-    low: positive(row.low_price), close: positive(row.prev_close_price), change: signed(row.change_percent),
+    ounce, usdOunce: null, usdEgp: null,
+    high: invertedRange ? null : high, low: invertedRange ? null : low, close, change,
   };
 }
 
@@ -118,11 +144,20 @@ export function rangeStart(range: Range, at: number) {
   return at - RANGE_DAYS[range] * DAY;
 }
 
-export function seriesFor(points: Observation[], karat: Karat, range: Range, now: number) {
+export function isIntraday(range: Range) {
+  return range === "1H" || range === "24H";
+}
+
+export function inRange(point: Observation, range: Range, now: number) {
   const start = rangeStart(range, now);
-  return points.flatMap(({ at, prices, kind }) => {
-    const price = prices[karat];
-    return at >= start && at <= now && price !== null ? [{ at, price, kind }] : [];
+  if (point.kind === "daily") return !isIntraday(range) && point.at >= Math.floor(start / DAY) * DAY && point.at <= now;
+  return point.at >= start && point.at <= now;
+}
+
+export function seriesFor(points: Observation[], karat: Karat, range: Range, now: number) {
+  return points.flatMap((point) => {
+    const price = positive(point.prices[karat]);
+    return inRange(point, range, now) && price !== null ? [{ at: point.at, price, kind: point.kind }] : [];
   });
 }
 
@@ -131,5 +166,15 @@ export function summarize(points: ReturnType<typeof seriesFor>) {
   const first = points[0].price;
   const last = points[points.length - 1].price;
   const values = points.map(({ price }) => price);
-  return { first, last, high: Math.max(...values), low: Math.min(...values), change: (last - first) / first * 100 };
+  return { first, last, high: Math.max(...values), low: Math.min(...values), change: changePercent(first, last) };
+}
+
+export function coveredPeriodChange(points: ReturnType<typeof seriesFor>, range: Exclude<Range, "ALL">, now: number) {
+  if (points.length < 2) return null;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const window = now - rangeStart(range, now);
+  const tolerance = Math.min(window / 6, 3 * DAY);
+  if (first.at > now - window + tolerance || last.at < now - tolerance) return null;
+  return changePercent(first.price, last.price);
 }

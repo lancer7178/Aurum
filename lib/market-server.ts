@@ -1,12 +1,11 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import {
-  DAY, marketState, mergeObservations, normalizeHistory, normalizeQuote, object, observationOf,
+  DAY, MARKET_SOURCE, inRange, isIntraday, marketState, mergeObservations, normalizeHistory, normalizeQuote, object, observationOf,
   positive, rangeStart, type Connection, type MarketQuote, type Observation, type Range,
 } from "./market";
 
 const GOLDAPI = "https://www.goldapi.io";
-const SOURCE = "GoldAPI.io";
 const revalidate = 60;
 const auxiliaryRevalidate = 900;
 const errorDelay = 45_000;
@@ -15,6 +14,8 @@ let lastQuote: MarketQuote | null = null;
 let connection: Connection = "unavailable";
 let observers: Observation[] = [];
 let active: Promise<void> | null = null;
+let historyRetryAt = 0;
+const pendingHistory = new Map<string, Promise<Observation[]>>();
 
 class ProviderError extends Error {
   constructor(public status: number, public retryMs = errorDelay) {
@@ -39,12 +40,12 @@ async function request(url: string) {
 }
 
 async function fetchCurrentQuote(url: string) {
-  const quote = normalizeQuote(await request(url), SOURCE);
+  const quote = normalizeQuote(await request(url), MARKET_SOURCE);
   if (!quote) throw new ProviderError(502);
   return quote;
 }
 
-const currentQuote = unstable_cache(fetchCurrentQuote, ["aurum-egp-v2"], { revalidate });
+const currentQuote = unstable_cache(fetchCurrentQuote, ["aurum-egp-v3"], { revalidate });
 
 const optionalMarkets = unstable_cache(async () => {
   const [usd, fx] = await Promise.allSettled([
@@ -64,7 +65,7 @@ async function update() {
       ? await optionalMarkets().catch(() => null) : null;
     const latest = aux ? { ...quote, ...aux } : quote;
     if (!lastQuote || latest.at >= lastQuote.at) lastQuote = latest;
-    observers = mergeObservations(observers, [observationOf(latest)]).slice(-1500);
+    if (lastQuote) observers = mergeObservations(observers, [observationOf(lastQuote)]).slice(-1500);
     connection = "ok";
     nextAttempt = Date.now() + revalidate * 1000;
   } catch (error) {
@@ -92,31 +93,41 @@ const historyChunk = unstable_cache(async (from: string, to: string) => {
 
 const dayString = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
+function sharedHistory(from: string, to: string) {
+  const key = from + "/" + to;
+  const pending = pendingHistory.get(key);
+  if (pending) return pending;
+  const request = historyChunk(from, to).finally(() => { pendingHistory.delete(key); });
+  pendingHistory.set(key, request);
+  return request;
+}
+
 export async function readHistory(range: Range, now = Date.now()) {
   const start = rangeStart(range, now);
-  const records = observers.filter((observation) => observation.at >= start);
-  if (range === "1H" || range === "24H" || process.env.GOLD_API_HISTORY !== "true") {
+  const records = observers.filter((observation) => inRange(observation, range, now));
+  if (isIntraday(range) || process.env.GOLD_API_HISTORY === "false") {
     return { points: records, remote: "disabled" as const };
   }
-  if (connection === "limited" && Date.now() < nextAttempt) return { points: records, remote: "unavailable" as const };
+  if (!process.env.GOLD_API_KEY || Date.now() < historyRetryAt || (connection === "limited" && Date.now() < nextAttempt)) {
+    return { points: records, remote: "unavailable" as const };
+  }
   const today = Math.floor(now / DAY) * DAY;
   const since = Number.isFinite(start) ? Math.floor(start / DAY) * DAY : today - 729 * DAY;
   let to = today - DAY;
   let remote: "available" | "unavailable" = "available";
   const groups = [records];
   while (to >= since) {
-    const from = Math.max(to - 89 * DAY, since);
+    // Align chunks across ranges so switching chart windows reuses provider reads.
+    const from = to - 89 * DAY;
     try {
-      groups.push(await historyChunk(dayString(from), dayString(to)));
+      groups.push(await sharedHistory(dayString(from), dayString(to)));
     } catch (error) {
-      if (error instanceof ProviderError && error.status === 429) {
-        connection = "limited";
-        nextAttempt = Date.now() + error.retryMs;
-      }
+      historyRetryAt = Date.now() + (error instanceof ProviderError ? error.retryMs : errorDelay);
       remote = "unavailable";
       break;
     }
     to = from - DAY;
   }
-  return { points: mergeObservations(...groups).filter((p) => p.at >= start), remote };
+  const points = mergeObservations(...groups).filter((point) => point.at >= since && inRange(point, range, now));
+  return { points, remote };
 }
