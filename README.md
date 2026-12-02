@@ -43,7 +43,7 @@ A modern, high-performance web application for tracking real-time gold prices (X
 
 ### Development Tools
 
-- **Build Tool**: Turbopack (Next.js 16)
+- **Bundlers**: Webpack for local development, Turbopack for production builds
 - **Linting**: ESLint with TypeScript support
 - **Code Style**: Tailwind CSS class normalization
 
@@ -175,6 +175,8 @@ Get your API key from [GoldAPI.io](https://www.goldapi.io/)
 npm run dev
 ```
 
+The development script uses Webpack to avoid a Turbopack hot-reload crash on Windows with Next.js 16.2.1.
+
 Open [http://localhost:3000/en](http://localhost:3000/en) in your browser.
 
 ---
@@ -267,7 +269,7 @@ ESLint configuration for code quality
 
 ## 🚀 Performance Optimizations
 
-- **Turbopack**: Faster builds in development
+- **Turbopack**: Optimized production builds
 - **ISR**: Server-side data caching with 60-second revalidation
 - **Next.js Image**: Automatic image optimization
 - **Code Splitting**: Automatic route-based code splitting

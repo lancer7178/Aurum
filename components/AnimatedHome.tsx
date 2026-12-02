@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
+import GoldCollectionCalculator from "@/components/GoldCollectionCalculator";
+import {
+  calculateGoldValue,
+  getPricePerGram,
+  type GoldKarat,
+  type GoldPrices,
+} from "@/lib/gold-pricing";
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -10,7 +17,7 @@ import {
   Target,
 } from "lucide-react";
 
-type GoldData = {
+type GoldData = GoldPrices & {
   price?: number;
   prev_close_price?: number;
   timestamp?: number;
@@ -19,9 +26,6 @@ type GoldData = {
   bid?: number;
   ask?: number;
   currency?: string;
-  price_gram_24k?: number;
-  price_gram_21k?: number;
-  price_gram_18k?: number;
 };
 
 interface AnimatedHomeProps {
@@ -38,9 +42,8 @@ export default function AnimatedHome({
   lang,
 }: AnimatedHomeProps) {
   const [grams, setGrams] = useState<number>(1);
-  const [selectedKarat, setSelectedKarat] = useState<"24k" | "21k" | "18k">(
-    "24k",
-  );
+  const [selectedKarat, setSelectedKarat] = useState<GoldKarat>("24k");
+  const calculatorPrice = getPricePerGram(goldData, selectedKarat) || 0;
   const currentPrice = goldData?.price;
   const previousClose = goldData?.prev_close_price;
   const change =
@@ -569,7 +572,7 @@ export default function AnimatedHome({
                       <button
                         key={karat.value}
                         onClick={() =>
-                          setSelectedKarat(karat.value as "24k" | "21k" | "18k")
+                          setSelectedKarat(karat.value as GoldKarat)
                         }
                         className={`py-3 px-4 rounded-xl font-bold uppercase text-sm tracking-wide transition-all duration-300 ${
                           selectedKarat === karat.value
@@ -598,13 +601,7 @@ export default function AnimatedHome({
                     <span className="text-zinc-500 text-xl me-2 font-medium">
                       {currencySymbol}
                     </span>
-                    {(
-                      (selectedKarat === "24k"
-                        ? goldData?.price_gram_24k
-                        : selectedKarat === "21k"
-                          ? goldData?.price_gram_21k
-                          : goldData?.price_gram_18k) || 0
-                    ).toLocaleString(localeStr, {
+                    {calculatorPrice.toLocaleString(localeStr, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
@@ -623,17 +620,10 @@ export default function AnimatedHome({
                     <span className="text-yellow-500 text-2xl me-2 font-medium">
                       {currencySymbol}
                     </span>
-                    {(
-                      grams *
-                      ((selectedKarat === "24k"
-                        ? goldData?.price_gram_24k
-                        : selectedKarat === "21k"
-                          ? goldData?.price_gram_21k
-                          : goldData?.price_gram_18k) || 0)
-                    ).toLocaleString(localeStr, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    {calculateGoldValue(grams, calculatorPrice).toLocaleString(
+                      localeStr,
+                      { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+                    )}
                   </p>
                 </div>
               </div>
@@ -641,6 +631,13 @@ export default function AnimatedHome({
           </motion.div>
         </motion.section>
       )}
+      <GoldCollectionCalculator
+        prices={goldData}
+        timestamp={goldData?.timestamp}
+        priceError={Boolean(error)}
+        dict={dict}
+        locale={localeStr}
+      />
     </motion.div>
   );
 }
